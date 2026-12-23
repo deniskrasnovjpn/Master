@@ -3,19 +3,17 @@
 # from setup-stub.sh, which clones this repo and runs this file. The platform runs the field only
 # when it builds the environment snapshot (the first session, a changed field or allowed hosts,
 # the snapshot's expiry after about seven days); new sessions start from the snapshot without it.
-# So this file installs the tools and a baseline copy of the rules and skills, plus a SessionStart
-# hook (hooks/) that brings the rules and skills up to the current Master at every session start.
+# So this file installs the tools and a baseline copy of the rules, plus a SessionStart hook
+# (hooks/) that passes the current rules of Master to every session.
 # A failed step prints a warning and the session still starts.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$HOME/.local/share/claude-master"
 warn() { echo "WARNING: $*" >&2; }
 
-# Global rules and skills (skills/ and the upstream ones from skills-upstream.txt): the baseline
-# that the hook updates
+# Global rules: the baseline that the hook updates
 mkdir -p ~/.claude
 cp "$HERE/CLAUDE.md" ~/.claude/CLAUDE.md || warn "global CLAUDE.md not installed"
-bash "$HERE/hooks/sync-skills.sh" >/dev/null || warn "global skills not installed"
 
 # SessionStart hook: a copy of this repo for it to update, the hook script and its entry
 # in ~/.claude/settings.json (merged: other keys and hooks stay)
